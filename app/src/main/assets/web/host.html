@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Квиз — Экран ТВ</title>
+  <style>
+    :root {
+      --bg: #0f1221;
+      --card: #1a1f36;
+      --card-border: #2c3354;
+      --text: #ffffff;
+      --muted: #a8b0d3;
+      --accent: #6c5ce7;
+      --accent-glow: rgba(108, 92, 231, 0.35);
+      --c0: #d63031;
+      --c1: #0984e3;
+      --c2: #d99b00;
+      --c3: #009432;
+      --c4: #8e44ad;
+      --c5: #e67e22;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, Cantarell, sans-serif;
+      overflow: hidden;
+    }
+
+    .safe-area {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: 1440px;
+      height: 810px;
+      transform: translate(-50%, -50%) scale(var(--tv-scale, 1));
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      min-height: 54px;
+    }
+
+    .badge {
+      background: var(--card);
+      border: 2px solid var(--card-border);
+      padding: 10px 22px;
+      border-radius: 14px;
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .badge strong {
+      color: var(--text);
+    }
+
+    .screen {
+      display: none;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* LOBBY */
+    #screen-lobby {
+      flex-direction: row;
+      gap: 40px;
+      align-items: stretch;
+    }
+
+    .lobby-left {
+      flex: 0 0 42%;
+      background: var(--card);
+      border: 2px solid var(--card-border);
+      border-radius: 28px;
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 20px;
+    }
+
+    .qr-box {
+      background: #ffffff;
+      padding: 16px;
+      border-radius: 22px;
+      width: 270px;
+      height: 270px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qr-box img {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .join-hint {
+      font-size: 24px;
+      color: var(--muted);
+    }
+
+    .join-url {
+      font-size: 36px;
+      font-weight: 800;
+      color: #ffeaa7;
+      letter-spacing: 0.5px;
+      word-break: break-all;
+    }
+
+    .lobby-right {
+      flex: 1;
+      background: var(--card);
+      border: 2px solid var(--card-border);
+      border-radius: 28px;
+      padding: 32px 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .quiz-title {
+      font-size: 40px;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 12px;
+    }
+
+    .players-header {
+      font-size: 26px;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .players-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      align-content: start;
+      flex: 1;
+    }
+
+    .player-chip {
+      background: #252c4a;
+      border: 2px solid #39436e;
+      border-radius: 16px;
+      padding: 14px 18px;
+      font-size: 26px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      transition: opacity 0.25s ease;
+    }
+
+    .player-chip.offline {
+      opacity: 0.45;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #00b894;
+      flex-shrink: 0;
+    }
+
+    .player-chip.offline .dot {
+      background: #636e72;
+    }
+
+    .start-btn {
+      margin-top: 20px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 18px;
+      padding: 20px 32px;
+      font-size: 30px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 10px 28px var(--accent-glow);
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+
+    .start-btn:disabled {
+      opacity: 0.4;
+      box-shadow: none;
+    }
+
+    .start-btn:focus {
+      outline: 4px solid #ffeaa7;
+      transform: scale(1.02);
+    }
+
+    /* QUESTION & REVEAL */
+    #screen-question {
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 22px;
+    }
+
+    .timer-track {
+      width: 100%;
+      height: 16px;
+      background: #232946;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #00b894, #fdcb6e, #d63031);
+      transform-origin: left center;
+      transition: transform 0.2s linear;
+    }
+
+    .question-box {
+      background: var(--card);
+      border: 2px solid var(--card-border);
+      border-radius: 26px;
+      padding: 32px 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 210px;
+    }
+
+    .question-text {
+      font-size: 42px;
+      font-weight: 800;
+      line-height: 1.25;
+      text-align: center;
+    }
+
+    .explanation-box {
+      margin-top: 18px;
+      padding: 14px 22px;
+      background: rgba(108, 92, 231, 0.22);
+      border-left: 6px solid #a29bfe;
+      border-radius: 12px;
+      font-size: 26px;
+      color: #dfe6e9;
+      display: none;
+    }
+
+    .explanation-box.visible {
+      display: block;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+      flex: 1;
+    }
+
+    .option-card {
+      border-radius: 22px;
+      padding: 22px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      font-size: 32px;
+      font-weight: 700;
+      line-height: 1.25;
+      border: 4px solid transparent;
+      transition: opacity 0.3s ease, transform 0.3s ease, border-color 0.3s ease;
+    }
+
+    .opt-0 { background: var(--c0); }
+    .opt-1 { background: var(--c1); }
+    .opt-2 { background: var(--c2); color: #141726; }
+    .opt-3 { background: var(--c3); }
+    .opt-4 { background: var(--c4); }
+    .opt-5 { background: var(--c5); }
+
+    .opt-left {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .opt-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 78px;
+      height: 62px;
+      padding: 0 12px;
+      border-radius: 14px;
+      background: rgba(0, 0, 0, 0.28);
+      color: #ffffff;
+      font-size: 28px;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    .opt-count {
+      background: rgba(0, 0, 0, 0.35);
+      color: #ffffff;
+      padding: 8px 18px;
+      border-radius: 12px;
+      font-size: 28px;
+      font-weight: 800;
+      display: none;
+      flex-shrink: 0;
+    }
+
+    .option-card.reveal-dim {
+      opacity: 0.32;
+    }
+
+    .option-card.reveal-correct {
+      opacity: 1;
+      border-color: #ffffff;
+      transform: scale(1.02);
+      box-shadow: 0 0 32px rgba(255, 255, 255, 0.45);
+    }
+
+    .option-card.reveal-show-count .opt-count {
+      display: inline-block;
+    }
+
+    /* SCOREBOARD & FINAL */
+    #screen-board {
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+    }
+
+    .board-title {
+      font-size: 46px;
+      font-weight: 900;
+      text-align: center;
+    }
+
+    .podium {
+      display: none;
+      width: 100%;
+      max-width: 1100px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      align-items: end;
+      margin-bottom: 8px;
+    }
+
+    .podium.visible {
+      display: grid;
+    }
+
+    .podium-item {
+      background: var(--card);
+      border: 2px solid var(--card-border);
+      border-radius: 22px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .podium-1 {
+      border-color: #ffeaa7;
+      background: linear-gradient(180deg, #2d2a1e, var(--card));
+      padding-top: 32px;
+      padding-bottom: 32px;
+    }
+
+    .podium-medal {
+      font-size: 38px;
+      font-weight: 900;
+      margin-bottom: 6px;
+    }
+
+    .podium-name {
+      font-size: 32px;
+      font-weight: 800;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .podium-score {
+      font-size: 28px;
+      color: #ffeaa7;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .board-list {
+      width: 100%;
+      max-width: 1100px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow: hidden;
+    }
+
+    .board-list.two-columns {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .board-row {
+      background: var(--card);
+      border: 2px solid var(--card-border);
+      border-radius: 16px;
+      padding: 14px 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 28px;
+      font-weight: 700;
+    }
+
+    .board-rank {
+      width: 64px;
+      color: var(--muted);
+    }
+
+    .board-name {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .board-delta {
+      color: #55efc4;
+      margin-right: 28px;
+      font-size: 24px;
+    }
+
+    .board-score {
+      font-weight: 900;
+      color: #ffeaa7;
+    }
+
+    /* FOOTER HINT */
+    .footer-hint {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 22px;
+      color: var(--muted);
+      border-top: 1px solid #232946;
+      padding-top: 12px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 8%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(20, 23, 38, 0.95);
+      border: 2px solid #ffeaa7;
+      color: #ffffff;
+      padding: 16px 32px;
+      border-radius: 16px;
+      font-size: 26px;
+      font-weight: 700;
+      display: none;
+      z-index: 100;
+    }
+
+    .toast.visible {
+      display: block;
+    }
+    .quiz-title { font-size: 36px; }
+    .player-chip { padding: 10px; font-size: 23px; }
+    .lobby-right { min-width: 0; }
+    .players-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  </style>
+</head>
+<body>
+  <div class="safe-area">
+    <div class="header">
+      <div class="badge" id="header-left">Квиз</div>
+      <div class="badge" id="header-right">Подключение...</div>
+    </div>
+
+    <!-- LOBBY -->
+    <div class="screen active" id="screen-lobby">
+      <div class="lobby-left">
+        <div class="qr-box">
+          <img src="/qr.png" alt="QR-код для входа" />
+        </div>
+        <div class="join-hint" id="lbl-scan">Сканируйте QR или откройте в браузере:</div>
+        <div class="join-url" id="lobby-url">http://...</div>
+      </div>
+      <div class="lobby-right">
+        <div>
+          <div class="quiz-title" id="lobby-title">Квиз</div>
+          <div class="players-header" id="lobby-count">Игроки: 0 / 12</div>
+          <div class="players-grid" id="lobby-players"></div>
+        </div>
+        <button class="start-btn" id="btn-start" disabled>Ждём игроков...</button>
+      </div>
+    </div>
+
+    <!-- QUESTION & REVEAL -->
+    <div class="screen" id="screen-question">
+      <div class="timer-track">
+        <div class="timer-fill" id="timer-fill"></div>
+      </div>
+      <div class="question-box">
+        <div class="question-text" id="q-text">Вопрос</div>
+        <div class="explanation-box" id="q-explanation"></div>
+      </div>
+      <div class="options-grid" id="q-options"></div>
+    </div>
+
+    <!-- SCOREBOARD & FINAL -->
+    <div class="screen" id="screen-board">
+      <div class="board-title" id="board-title">Таблица лидеров</div>
+      <div class="podium" id="podium"></div>
+      <div class="board-list" id="board-list"></div>
+    </div>
+
+    <div class="footer-hint">
+      <span id="hint-ok">OK / Enter — далее</span>
+      <span id="hint-back">Back — выход</span>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const T = {
+      appTitle: "Квиз",
+      scanHint: "Сканируйте QR или откройте в браузере:",
+      playersCount: (n, max) => `Игроки: ${n} / ${max}`,
+      waitPlayers: "Ждём игроков (минимум 1)...",
+      startGame: "Начать игру (OK)",
+      questionNum: (q, total) => `Вопрос ${q} из ${total}`,
+      answeredProgress: (a, of) => `Ответили: ${a} из ${of}`,
+      timeUp: "Время вышло!",
+      leaderboard: "Таблица лидеров",
+      finalTitle: "Финал! Итоги игры",
+      hintLobby: "OK — начать игру",
+      hintQuestion: "OK — завершить таймер досрочно",
+      hintReveal: "OK — таблица лидеров",
+      hintScoreboard: "OK — следующий вопрос",
+      hintScoreboardLast: "OK — финальный подиум",
+      hintFinal: "OK — новая игра (в лобби)",
+      hintBack: "Back — выход из приложения",
+      exitConfirm: "Нажмите Back ещё раз для выхода",
+      disconnected: "Нет связи с сервером, переподключение..."
+    };
+
+    const LETTERS = ["А", "Б", "В", "Г", "Д", "Е"];
+    const SHAPES = ["▲", "◆", "●", "■", "★", "✚"];
+
+    let ws = null;
+    let currentPhase = "LOBBY";
+    let canStart = false;
+    let timerInterval = null;
+    let timerEndAt = 0;
+    let timerTotalMs = 20000;
+
+    const el = (id) => document.getElementById(id);
+
+    function showScreen(name) {
+      document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
+      el("screen-" + name).classList.add("active");
+    }
+
+    function showToast(text) {
+      const t = el("toast");
+      t.textContent = text;
+      t.classList.add("visible");
+      clearTimeout(t._hideTimer);
+      t._hideTimer = setTimeout(() => t.classList.remove("visible"), 2500);
+    }
+
+    function sendCmd(cmd) {
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({ t: "cmd", cmd }));
+      }
+    }
+
+    function startTimer(remainingMs, totalMs) {
+      stopTimer();
+      timerTotalMs = Math.max(1000, totalMs || remainingMs || 20000);
+      timerEndAt = Date.now() + Math.max(0, remainingMs);
+      updateTimerBar();
+      timerInterval = setInterval(updateTimerBar, 100);
+    }
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function updateTimerBar() {
+      const rem = Math.max(0, timerEndAt - Date.now());
+      const ratio = Math.min(1, rem / timerTotalMs);
+      el("timer-fill").style.transform = `scaleX(${ratio})`;
+      if (rem <= 0) {
+        stopTimer();
+      }
+    }
+
+    function renderLobby(msg) {
+      currentPhase = "LOBBY";
+      stopTimer();
+      showScreen("lobby");
+      el("header-left").textContent = msg.title || T.appTitle;
+      el("header-right").textContent = T.playersCount(msg.players.length, msg.max);
+      el("lobby-title").textContent = msg.topics.join(" · ");
+      el("lbl-scan").textContent = T.scanHint;
+      el("lobby-url").textContent = msg.url;
+      el("lobby-count").textContent = T.playersCount(msg.players.length, msg.max);
+
+      const grid = el("lobby-players");
+      grid.innerHTML = "";
+      msg.players.forEach((p) => {
+        const div = document.createElement("div");
+        div.className = "player-chip" + (p.online ? "" : " offline");
+        div.innerHTML = `<span class="dot"></span><span></span>`;
+        div.lastElementChild.textContent = p.name;
+        grid.appendChild(div);
+      });
+
+      const onlineCount = msg.players.filter((p) => p.online).length;
+      canStart = onlineCount >= 1;
+      const btn = el("btn-start");
+      btn.disabled = !canStart;
+      btn.textContent = canStart ? T.startGame : T.waitPlayers;
+      if (canStart) btn.focus();
+
+      el("hint-ok").textContent = "← → Сменить темы     •     20 вопросов     •     OK Начать";
+      el("hint-back").textContent = T.hintBack;
+    }
+
+    function renderQuestion(msg) {
+      currentPhase = "QUESTION";
+      showScreen("question");
+      el("header-left").textContent = T.questionNum(msg.q, msg.total) + (msg.category ? ` • ${msg.category}` : "");
+      el("header-right").textContent = T.answeredProgress(0, 0);
+      el("q-text").textContent = msg.text;
+      const exp = el("q-explanation");
+      exp.textContent = "";
+      exp.classList.remove("visible");
+
+      const grid = el("q-options");
+      grid.innerHTML = "";
+      msg.options.forEach((optText, idx) => {
+        const card = document.createElement("div");
+        card.className = `option-card opt-${idx % 6}`;
+        card.id = `opt-card-${idx}`;
+        card.innerHTML = `
+          <div class="opt-left">
+            <span class="opt-badge">${SHAPES[idx]} ${LETTERS[idx]}</span>
+            <span>${optText}</span>
+          </div>
+          <span class="opt-count" id="opt-count-${idx}">0</span>
+        `;
+        grid.appendChild(card);
+      });
+
+      startTimer(msg.remainingMs, msg.totalMs);
+      el("hint-ok").textContent = T.hintQuestion;
+    }
+
+    function renderReveal(msg) {
+      currentPhase = "REVEAL";
+      stopTimer();
+      el("timer-fill").style.transform = "scaleX(0)";
+      el("header-right").textContent = T.timeUp;
+
+      msg.counts.forEach((cnt, idx) => {
+        const card = el(`opt-card-${idx}`);
+        const badge = el(`opt-count-${idx}`);
+        if (card) {
+          card.classList.add("reveal-show-count");
+          if (idx === msg.correct) {
+            card.classList.add("reveal-correct");
+          } else {
+            card.classList.add("reveal-dim");
+          }
+        }
+        if (badge) {
+          badge.textContent = `${cnt} чел.`;
+        }
+      });
+
+      if (msg.explanation) {
+        const exp = el("q-explanation");
+        exp.textContent = msg.explanation;
+        exp.classList.add("visible");
+      }
+
+      el("hint-ok").textContent = T.hintReveal;
+    }
+
+    function renderBoard(rows, isFinal, isLast) {
+      currentPhase = isFinal ? "FINAL" : "SCOREBOARD";
+      stopTimer();
+      showScreen("board");
+      el("board-title").textContent = isFinal ? T.finalTitle : T.leaderboard;
+
+      const podium = el("podium");
+      podium.innerHTML = "";
+      if (isFinal && rows.length > 0) {
+        podium.classList.add("visible");
+        const order = [rows[1], rows[0], rows[2]].filter(Boolean);
+        order.forEach((r) => {
+          const item = document.createElement("div");
+          item.className = "podium-item" + (r.rank === 1 ? " podium-1" : "");
+          const medal = r.rank === 1 ? "🥇 1 место" : r.rank === 2 ? "🥈 2 место" : "🥉 3 место";
+          item.innerHTML = `
+            <div class="podium-medal">${medal}</div>
+            <div class="podium-name"></div>
+            <div class="podium-score">${r.score} очков</div>
+          `;
+          item.querySelector(".podium-name").textContent = r.name;
+          podium.appendChild(item);
+        });
+      } else {
+        podium.classList.remove("visible");
+      }
+
+      const list = el("board-list");
+      list.innerHTML = "";
+      list.classList.toggle("two-columns", rows.length > 6);
+      rows.forEach((r) => {
+        const row = document.createElement("div");
+        row.className = "board-row";
+        const deltaHtml = !isFinal && r.delta > 0 ? `<span class="board-delta">+${r.delta}</span>` : "";
+        row.innerHTML = `
+          <span class="board-rank">#${r.rank}</span>
+          <span class="board-name"></span>
+          ${deltaHtml}
+          <span class="board-score">${r.score}</span>
+        `;
+        row.querySelector(".board-name").textContent = r.name;
+        list.appendChild(row);
+      });
+
+      if (isFinal) {
+        el("hint-ok").textContent = T.hintFinal;
+      } else {
+        el("hint-ok").textContent = isLast ? T.hintScoreboardLast : T.hintScoreboard;
+      }
+    }
+
+    function handlePrimaryAction() {
+      if (currentPhase === "LOBBY" && canStart) {
+        sendCmd("start");
+      } else if (currentPhase === "QUESTION") {
+        sendCmd("skip");
+      } else if (currentPhase === "REVEAL" || currentPhase === "SCOREBOARD") {
+        sendCmd("next");
+      } else if (currentPhase === "FINAL") {
+        sendCmd("restart");
+      }
+    }
+
+    el("btn-start").addEventListener("click", handlePrimaryAction);
+
+    document.addEventListener("keydown", (e) => {
+      if (currentPhase === "LOBBY" && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
+        e.preventDefault();
+        if (!e.repeat) sendCmd("topics");
+        return;
+      }
+      if (e.key === "Enter" || e.key === " " || e.keyCode === 13 || e.keyCode === 23 || e.keyCode === 66) {
+        e.preventDefault();
+        handlePrimaryAction();
+      }
+    });
+
+    window.onTvBack = () => showToast(T.exitConfirm);
+
+    function connect() {
+      const proto = location.protocol === "https:" ? "wss:" : "ws:";
+      ws = new WebSocket(`${proto}//${location.host}/ws?role=host`);
+
+      ws.onmessage = (ev) => {
+        const msg = JSON.parse(ev.data);
+        switch (msg.t) {
+          case "lobby":
+            renderLobby(msg);
+            break;
+          case "question":
+            renderQuestion(msg);
+            break;
+          case "progress":
+            el("header-right").textContent = T.answeredProgress(msg.answered, msg.of);
+            break;
+          case "reveal":
+            renderReveal(msg);
+            break;
+          case "scoreboard":
+            renderBoard(msg.rows, false, msg.isLast);
+            break;
+          case "final":
+            renderBoard(msg.rows, true, true);
+            break;
+          case "error":
+            showToast(msg.msg);
+            break;
+        }
+      };
+
+      ws.onclose = () => {
+        el("header-right").textContent = T.disconnected;
+        setTimeout(connect, 1000);
+      };
+    }
+
+    function fitTvScreen() {
+      const scale = Math.min(window.innerWidth / 1600, window.innerHeight / 900);
+      document.documentElement.style.setProperty("--tv-scale", scale);
+    }
+
+    window.addEventListener("resize", fitTvScreen);
+    fitTvScreen();
+    connect();
+  </script>
+</body>
+</html>
