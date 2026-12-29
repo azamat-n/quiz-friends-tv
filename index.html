@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Квиз для друзей — игра для компании на Android TV</title>
+<meta name="description" content="400 вопросов на 8 тем. Играйте на Android TV с телефонами вместо пультов или попробуйте короткий квиз прямо в браузере.">
+<meta name="theme-color" content="#10101e">
+<meta property="og:image" content="https://azamat-n.github.io/quiz-friends-tv/media/question.png">
+<meta property="og:title" content="Квиз для друзей · Android TV">
+<link rel="icon" href="media/logo.svg">
+<link rel="stylesheet" href="style.css">
+<script defer src="bank.js"></script><script defer src="quiz.js"></script>
+</head>
+<body>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0"><defs>
+<symbol id="dl" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" stroke="currentColor" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="tv" viewBox="0 0 24 24"><path d="M8 21h8M4 4h16q2 0 2 2v9q0 2-2 2H4q-2 0-2-2V6q0-2 2-2Z" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round"/></symbol>
+</defs></svg>
+<header class="wrap"><a class="brand" href="./"><img src="media/logo.svg" alt="" width="34" height="34">Квиз для друзей</a>
+<nav><a href="#how">Как играть</a><a href="#screens">Скриншоты</a><a href="#faq">Вопросы</a></nav>
+<a href="#install" class="btn outline"><svg><use href="#dl"/></svg> Скачать APK</a></header>
+<main>
+<section class="hero wrap">
+<div class="copy">
+<div class="label"><svg><use href="#tv"/></svg>Android TV · до 12 игроков</div>
+<h1>Квиз для<br><em>друзей</em></h1>
+<p>Вопросы на телевизоре, кнопки на телефонах. Соберите компанию, сканируйте QR-код на ТВ и соревнуйтесь в знаниях и скорости.</p>
+<div class="row"><button class="btn lime launch"><i></i>Играть на сайте</button><a class="btn subtle" href="#install">Установить на ТВ <span>↘</span></a></div>
+</div>
+<div class="art" aria-label="Вопрос на телевизоре и кнопки для ответа на смартфоне" role="img">
+<div class="orbit"></div><div class="orbit other"></div><span class="star s1">✦</span><span class="star s2">✦</span><span class="star s3">✦</span>
+<div class="tele"><div class="feet"></div><img src="media/question.png" alt=""></div>
+<div class="phone"><img src="media/player.png" alt=""></div>
+</div>
+</section>
+<div class="stats wrap"><div><b>400</b>вопросов</div><div><b>8</b>тем</div><div><b>20</b>вопросов за игру</div><div><b>25</b>секунд на ответ</div></div>
+<section class="wrap section" id="how">
+<div class="eyebrow">01 / Начало игры</div><h2>Один ТВ на всю компанию</h2>
+<div class="steps">
+<article><span>1</span><h3>Запустите квиз</h3><p>Установите APK на телевизор или приставку. Подключите телевизор и телефоны к одной домашней сети.</p><a href="#install">Как установить ↓</a></article>
+<article><span>2</span><h3>Наведите камеру</h3><p>Сканируйте QR-код на экране телевизора. В браузере телефона введите псевдоним. Устанавливать приложение на телефон не нужно.</p></article>
+<article><span>3</span><h3>Выбирайте ответ</h3><p>Стрелками ← → на пульте смените темы, нажмите OK для старта. Кнопки на телефоне совпадают с ответами по цвету, букве и форме.</p></article>
+</div>
+</section>
+<section class="demo wrap" id="demo"><div><div class="eyebrow">Пробная партия · один игрок</div><h2>Попробуйте без телевизора</h2>
+<p>Пять вопросов из пяти случайных тем. Верный ответ приносит от 500 до 1 000 очков. Чем быстрее ответите, тем больше получите.</p>
+<button class="btn lime launch"><i></i>Начать квиз</button></div><div class="topics"><span>Кино</span><span>Космос</span><span>История</span><span>Наука и техника</span><span>Самара</span><span>Искусство</span><span>Жизнь в СССР</span><span>Историческая Самара</span></div></section>
+<section class="wrap section" id="screens"><div class="eyebrow">02 / Скриншоты</div><h2>От вопроса до финала</h2>
+<div class="gallery">
+<div class="display"><img src="media/question.png" alt="Вопрос на экране ТВ" id="slide" loading="lazy"></div>
+<div aria-live="polite"><div id="count">01 / 04</div><h3 id="caption">Вопрос на ТВ</h3><p id="description">У каждого вопроса четыре варианта ответа. Полоса над вопросом показывает, сколько времени осталось.</p>
+<div class="row"><button id="prev" aria-label="Предыдущий кадр">←</button><button id="next" aria-label="Следующий кадр">→</button></div></div>
+</div></section>
+<section class="wrap panel" id="install">
+<div><div class="eyebrow">03 / Бесплатно · Android TV 7.0+</div><h2>Скачать квиз на ТВ</h2>
+<p>Версия 1.0 · Отладочная сборка для личной игры с друзьями. Без дополнительной озвучки.</p>
+<a class="btn lime" href="https://github.com/azamat-n/quiz-friends-tv/releases/download/v1.0/Quiz-Friends-TV.apk"><svg><use href="#dl"/></svg>Скачать APK · 7,1 МБ</a>
+<p class="fine"><a href="https://github.com/azamat-n/quiz-friends-tv/releases/tag/v1.0">Релиз и контрольная сумма SHA-256 ↗</a></p></div>
+<figure><img src="media/qr.png" alt="QR-код страницы установки игры"><figcaption>Открыть инструкцию<br>на телефоне</figcaption></figure>
+</section>
+<section class="wrap guide"><h3>Установка с флешки</h3>
+<ol><li>Скачайте APK на компьютер и скопируйте его на флешку.</li>
+<li>Подключите флешку к Android TV. Найдите <b>Quiz-Friends-TV.apk</b> в файловом менеджере и откройте файл.</li>
+<li>Если понадобится, разрешите файловому менеджеру установку из этого источника. После установки отключите разрешение.</li>
+<li>Запустите «Квиз для друзей» на ТВ. Для подключения игроков используйте QR-код внутри приложения.</li></ol></section>
+<section id="faq" class="wrap section"><div class="eyebrow">04 / Вопросы</div><h2>Перед первой партией</h2>
+<details><summary>Чем игра на сайте отличается от игры на ТВ?</summary><p>На сайте можно сыграть одному в пять вопросов. На ТВ в партии 20 вопросов по двум или трём темам. До 12 участников отвечают каждый со своего телефона.</p></details>
+<details><summary>Нужен ли интернет?</summary><p>Для загрузки игры нужен интернет. Дальше телевизор сам раздаёт страницу игрока в локальной сети. Используйте доверенную домашнюю сеть. Соединение не зашифровано, не открывайте порт игры в интернет.</p></details>
+<details><summary>Почему телефон не подключается?</summary><p>Проверьте, что оба устройства в одной сети и роутер разрешает им обмениваться данными. Гостевой Wi-Fi может изолировать устройства. Попробуйте ввести адрес с экрана ТВ вручную. После перезапуска игры сканируйте код заново.</p></details>
+<details><summary>Как управлять партией с пульта?</summary><p>Нажмите OK, чтобы завершить отсчёт досрочно. После показа верного ответа OK открывает таблицу, следующее нажатие переводит к новому вопросу. В финале нажмите OK, чтобы вернуться в лобби.</p></details>
+<details><summary>Что проверено перед выпуском?</summary><p>На эмуляторе Android TV два браузерных игрока прошли все 20 вопросов с переподключением одного из них. Физическую приставку и партию с 12 участниками в этом тесте не проверяли.</p></details>
+</section>
+</main>
+<footer><div class="wrap"><span>© 2026 Азамат Нугманов</span><a href="LICENSE.txt">Условия использования</a><a href="https://github.com/azamat-n/quiz-friends-tv">GitHub ↗</a><a href="https://azamat-n.github.io/bukvograd/">Буквоград ↗</a></div></footer>
+<dialog id="game" aria-labelledby="question"><div class="gamebox">
+<div class="gamebar"><span id="position"></span><span id="points"></span><button aria-label="Закрыть игру" id="close">×</button></div>
+<div id="clock"><div id="bar"></div></div>
+<div class="row category"><span id="category"></span><span id="time"></span></div>
+<h2 id="question" tabindex="-1"></h2>
+<div id="choices"></div>
+<div class="result"><p id="feedback" aria-live="polite"></p><button class="btn lime" id="continue" hidden>Дальше →</button></div>
+</div></dialog>
+</body></html>
