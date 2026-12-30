@@ -4,7 +4,7 @@
 
 A Russian-language party quiz for Android TV. Up to 12 players join over local Wi-Fi using their phone browsers. The TV hosts the game and keeps score.
 
-[Играть на сайте](https://azamat-n.github.io/quiz-friends-tv/) · [Скачать APK для ТВ](https://github.com/azamat-n/quiz-friends-tv/releases/download/v1.3.2/Quiz-Friends-TV.apk) · [Релиз и SHA-256](https://github.com/azamat-n/quiz-friends-tv/releases/tag/v1.3.2) · [Условия использования](LICENSE)
+[Играть на сайте](https://azamat-n.github.io/quiz-friends-tv/) · [Скачать APK для ТВ](https://github.com/azamat-n/quiz-friends-tv/releases/download/v1.3.2/Quiz-Friends-TV.apk) · [Релиз и SHA-256](https://github.com/azamat-n/quiz-friends-tv/releases/tag/v1.3.2) · [itch.io](https://azamat-n.itch.io/quiz-friends-tv) · [Условия использования](LICENSE)
 
 | Вопрос на телевизоре | Телефон игрока (макет) |
 |:---:|:---:|
