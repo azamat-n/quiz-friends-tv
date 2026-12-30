@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="800" viewBox="0 0 390 800">
+<title>Макет экрана игрока</title>
+<defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#10444e"/><stop offset="1" stop-color="#031923"/></linearGradient></defs>
+<rect width="390" height="800" fill="url(#bg)"/>
+<g fill="white" font-family="Arial,sans-serif" font-weight="bold" text-anchor="middle">
+<rect x="14" y="28" width="362" height="62" rx="18" fill="#062632"/>
+<text x="72" y="67" font-size="21">Лена</text><text x="286" y="67" fill="#ffdd94" font-size="19">Вопрос 1/20</text>
+<text x="195" y="146" font-size="24">Какой транспорт ходит</text><text x="195" y="178" font-size="24">из Самары в Рождествено</text><text x="195" y="210" font-size="24">летом?</text><g transform="translate(14 247)" fill="white"><rect width="176" height="252" rx="20" fill="#bb2341"/><text x="88" y="114" font-size="30">▲ А</text><text x="88" y="155" font-size="22">Теплоход</text></g><g transform="translate(200 247)" fill="white"><rect width="176" height="252" rx="20" fill="#175fae"/><text x="88" y="114" font-size="30">◆ Б</text><text x="88" y="155" font-size="22">Электричка</text></g><g transform="translate(14 512)" fill="#261d0b"><rect width="176" height="252" rx="20" fill="#ffc455"/><text x="88" y="114" font-size="30">● В</text><text x="88" y="155" font-size="22">Фуникулёр</text></g><g transform="translate(200 512)" fill="white"><rect width="176" height="252" rx="20" fill="#00795e"/><text x="88" y="114" font-size="30">■ Г</text><text x="88" y="155" font-size="22">Метро</text></g></g></svg>
