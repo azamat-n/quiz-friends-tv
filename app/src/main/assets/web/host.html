@@ -500,8 +500,10 @@
     .lobby-right { min-width: 0; }
     .players-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   </style>
+  <link rel="stylesheet" href="/winter.css">
 </head>
-<body>
+<body class="host">
+  <div class="snow" aria-hidden="true"></div>
   <div class="safe-area">
     <div class="header">
       <div class="badge" id="header-left">Квиз</div>
@@ -514,6 +516,7 @@
         <div class="qr-box">
           <img src="/qr.png" alt="QR-код для входа" />
         </div>
+        <p class="wifi-note">Подключите телефоны всех игроков к той же сети Wi‑Fi, что и телевизор.</p>
         <div class="join-hint" id="lbl-scan">Сканируйте QR или откройте в браузере:</div>
         <div class="join-url" id="lobby-url">http://...</div>
       </div>
@@ -548,6 +551,7 @@
 
     <div class="footer-hint">
       <span id="hint-ok">OK / Enter — далее</span>
+      <span id="voice-hint"></span>
       <span id="hint-back">Back — выход</span>
     </div>
   </div>
@@ -559,13 +563,13 @@
       appTitle: "Квиз",
       scanHint: "Сканируйте QR или откройте в браузере:",
       playersCount: (n, max) => `Игроки: ${n} / ${max}`,
-      waitPlayers: "Ждём игроков (минимум 1)...",
+      waitPlayers: "Ждём первого игрока…",
       startGame: "Начать игру (OK)",
       questionNum: (q, total) => `Вопрос ${q} из ${total}`,
       answeredProgress: (a, of) => `Ответили: ${a} из ${of}`,
       timeUp: "Время вышло!",
       leaderboard: "Таблица лидеров",
-      finalTitle: "Финал! Итоги игры",
+      finalTitle: "С Новым годом! Итоги раунда",
       hintLobby: "OK — начать игру",
       hintQuestion: "OK — завершить таймер досрочно",
       hintReveal: "OK — таблица лидеров",
@@ -641,7 +645,7 @@
       el("lobby-title").textContent = msg.topics.join(" · ");
       el("lbl-scan").textContent = T.scanHint;
       el("lobby-url").textContent = msg.url;
-      el("lobby-count").textContent = T.playersCount(msg.players.length, msg.max);
+      el("lobby-count").textContent = "20 вопросов  ·  25 секунд на ответ";
 
       const grid = el("lobby-players");
       grid.innerHTML = "";
@@ -698,7 +702,7 @@
       currentPhase = "REVEAL";
       stopTimer();
       el("timer-fill").style.transform = "scaleX(0)";
-      el("header-right").textContent = T.timeUp;
+      el("header-right").textContent = msg.automatic ? "Все ответили" : T.timeUp;
 
       msg.counts.forEach((cnt, idx) => {
         const card = el(`opt-card-${idx}`);
@@ -776,6 +780,10 @@
       }
     }
 
+    window.setVoice = function (enabled) {
+      el("voice-hint").textContent = enabled ? "↑ Голос включён" : "↑ Голос выключен";
+    };
+
     function handlePrimaryAction() {
       if (currentPhase === "LOBBY" && canStart) {
         sendCmd("start");
@@ -822,9 +830,15 @@
             break;
           case "reveal":
             renderReveal(msg);
+            if (msg.automatic) el("hint-ok").textContent = "Через 5 секунд — таблица очков · OK — сразу";
             break;
           case "scoreboard":
             renderBoard(msg.rows, false, msg.isLast);
+            if (msg.automatic) {
+              el("hint-ok").textContent = msg.isLast
+                ? "Через 5 секунд — финал · OK — сразу"
+                : "Через 5 секунд — следующий вопрос · OK — сразу";
+            }
             break;
           case "final":
             renderBoard(msg.rows, true, true);

@@ -22,6 +22,8 @@ import kotlinx.serialization.json.Json
 
 class MainActivity : AppCompatActivity() {
 
+    private val voice by lazy { QuizVoice(this) }
+    private var builtInBank = true
     private var quizServer: QuizServer? = null
     private var webView: WebView? = null
     private var lastBackPress: Long? = null
@@ -53,6 +55,8 @@ class MainActivity : AppCompatActivity() {
             }
             val engine = QuizEngine(
                 roundPicker = picker,
+                announce = voice::announce,
+                builtInBank = builtInBank,
                 quizFile = quizFile,
                 joinUrl = joinUrl,
                 maxPlayers = 12,
@@ -65,6 +69,8 @@ class MainActivity : AppCompatActivity() {
                 engineLogic = engine,
                 hostHtml = hostHtml,
                 playerHtml = playerHtml,
+                winterCss = assets.open("web/winter.css").bufferedReader().use { it.readText() },
+                winterImage = assets.open("web/winter.png").use { it.readBytes() },
                 qrPngBytes = qrBytes
             )
             val startedPort = server.start(freePort, freePort)
@@ -79,6 +85,7 @@ class MainActivity : AppCompatActivity() {
     private fun loadAndValidateQuiz(): QuizFile {
         val externalFile = File(getExternalFilesDir(null), "questions.json")
         val rawJson = if (externalFile.exists() && externalFile.isFile) {
+            builtInBank = false
             externalFile.readText(Charsets.UTF_8)
         } else {
             assets.open("questions.json").bufferedReader(Charsets.UTF_8).use { it.readText() }
@@ -124,7 +131,11 @@ class MainActivity : AppCompatActivity() {
                 displayZoomControls = false
                 cacheMode = WebSettings.LOAD_NO_CACHE
             }
-            webViewClient = WebViewClient()
+            webViewClient = object : WebViewClient() {
+                override fun onPageFinished(view: WebView, url: String) {
+                    updateVoiceHint(view)
+                }
+            }
             webChromeClient = WebChromeClient()
         }
 
@@ -161,6 +172,13 @@ class MainActivity : AppCompatActivity() {
             if (!wv.hasFocus()) {
                 wv.requestFocus()
             }
+            if (event.keyCode == KeyEvent.KEYCODE_DPAD_UP) {
+                if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+                    voice.toggle()
+                    updateVoiceHint(wv)
+                }
+                return true
+            }
             if (event.keyCode == KeyEvent.KEYCODE_BACK) {
                 if (event.action == KeyEvent.ACTION_UP && !event.isCanceled) {
                     val now = SystemClock.elapsedRealtime()
@@ -194,6 +212,20 @@ class MainActivity : AppCompatActivity() {
             enableImmersiveFullscreen()
             webView?.requestFocus()
         }
+    }
+
+    private fun updateVoiceHint(view: WebView) {
+        view.evaluateJavascript("window.setVoice && window.setVoice(${voice.enabled})", null)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        voice.resume()
+    }
+
+    override fun onPause() {
+        voice.pause()
+        super.onPause()
     }
 
     override fun onDestroy() {

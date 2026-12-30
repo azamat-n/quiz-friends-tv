@@ -14,6 +14,8 @@ class QuizEngine(
     private val shuffleOptions: Boolean = true,
     private val random: Random = Random.Default,
     private val roundPicker: RoundPicker? = null,
+    private val announce: (List<String>) -> Unit = {},
+    private val builtInBank: Boolean = false,
     private val clock: () -> Long = { System.currentTimeMillis() }
 ) {
     data class Outgoing(
@@ -43,6 +45,12 @@ class QuizEngine(
     )
 
     private val json = Json { encodeDefaults = true }
+    private val clipNumbers = if (builtInBank) {
+        quizFile.questions.mapIndexed { i, q -> q.text to (i + 1).toString().padStart(3, '0') }.toMap()
+    } else emptyMap()
+    private val topics = quizFile.questions.mapNotNull { it.category }.distinct()
+    private var greeted = false
+    private var warned = false
     private var preparedQuestions: List<PreparedQuestion> = emptyList()
     private val players = LinkedHashMap<String, PlayerState>()
     private var idCounter = 1
@@ -51,6 +59,7 @@ class QuizEngine(
         private set
 
     private var currentIndex: Int = -1
+    private var advanceAt: Long? = null
     private var questionEndTimeMs: Long = 0L
     private var questionTotalMs: Long = 20_000L
 
@@ -92,6 +101,10 @@ class QuizEngine(
 
     @Synchronized
     fun onHostConnected(): String {
+        if (!greeted && phase == GamePhase.LOBBY) {
+            greeted = true
+            announce(listOf("welcome", "join", "topics", "rules"))
+        }
         return buildStateForHost()
     }
 
@@ -143,6 +156,7 @@ class QuizEngine(
             online = true
         )
         players[newId] = player
+        if (phase == GamePhase.LOBBY && players.size == 1) announce(listOf("ready"))
 
         val joined = json.encodeToString(JoinedMsg(playerId = newId))
         val stateMsg = buildStateForPlayer(player)
@@ -181,6 +195,11 @@ class QuizEngine(
             "topics" -> {
                 if (phase != GamePhase.LOBBY || roundPicker == null) return Outgoing()
                 prepareQuestions()
+                if (builtInBank) {
+                    announce(preparedQuestions.mapNotNull { it.category }.distinct().map {
+                        "topic_" + (topics.indexOf(it) + 1).toString().padStart(2, '0')
+                    })
+                }
                 val lobby = json.encodeToString(buildLobbyMsg())
                 Outgoing(toHost = lobby, toAllPlayers = lobby)
             }
@@ -220,17 +239,32 @@ class QuizEngine(
 
     @Synchronized
     fun tick(): Outgoing {
-        if (phase != GamePhase.QUESTION) return Outgoing()
-        if (clock() >= questionEndTimeMs) {
-            return revealCurrentQuestion()
+        val now = clock()
+        val deadline = advanceAt
+        if (deadline != null && now >= deadline) return handleHostCommand("next")
+        if (phase == GamePhase.QUESTION && now >= questionEndTimeMs) {
+            return revealCurrentQuestion("timeout")
+        }
+        if (phase == GamePhase.QUESTION && !warned && now >= questionEndTimeMs - 5_000) {
+            warned = true
+            announce(listOf("seconds"))
         }
         return Outgoing()
     }
 
     private fun startQuestion(index: Int): Outgoing {
         currentIndex = index
+        advanceAt = null
         phase = GamePhase.QUESTION
         val q = preparedQuestions[index]
+        warned = false
+        val intro = when (index) {
+            0 -> "start"
+            7 -> "think"
+            preparedQuestions.lastIndex -> "last"
+            else -> null
+        }
+        announce(listOfNotNull(intro, clipNumbers[q.text]?.let { "q_$it" }))
         roundPicker?.shown(q.text)
         questionTotalMs = q.timeSec * 1000L
         questionEndTimeMs = clock() + questionTotalMs
@@ -267,6 +301,7 @@ class QuizEngine(
         val totalEligible = onlinePlayers.size.coerceAtLeast(answeredCount)
 
         if (onlinePlayers.isNotEmpty() && onlinePlayers.all { it.currentChoice != null }) {
+            advanceAt = clock() + 5_000L
             return revealCurrentQuestion()
         }
 
@@ -274,11 +309,14 @@ class QuizEngine(
         return Outgoing(toHost = prog)
     }
 
-    private fun revealCurrentQuestion(): Outgoing {
+    private fun revealCurrentQuestion(prefix: String? = null): Outgoing {
         if (phase != GamePhase.QUESTION) return Outgoing()
         phase = GamePhase.REVEAL
         val q = preparedQuestions[currentIndex]
 
+        val number = clipNumbers[q.text]
+        val lead = if (advanceAt == null) prefix ?: "reveal" else null
+        announce(listOfNotNull(lead, number?.let { "a_$it" }))
         val counts = IntArray(q.options.size)
         players.values.forEach { p ->
             val c = p.currentChoice
@@ -299,6 +337,7 @@ class QuizEngine(
         val ranks = computeRanks()
         val revealPayload = json.encodeToString(
             RevealMsg(
+                automatic = advanceAt != null,
                 q = currentIndex + 1,
                 correct = q.correct,
                 counts = counts.toList(),
@@ -327,22 +366,39 @@ class QuizEngine(
     }
 
     private fun showScoreboard(): Outgoing {
+        if (advanceAt != null) advanceAt = clock() + 5_000L
         phase = GamePhase.SCOREBOARD
         val rows = buildScoreRows()
         val isLast = currentIndex + 1 >= preparedQuestions.size
-        val msg = json.encodeToString(ScoreboardMsg(rows = rows, isLast = isLast))
+        val cue = when (preparedQuestions.size - currentIndex - 1) {
+            0 -> "final"
+            5 -> "five_left"
+            10 -> "half"
+            else -> when (currentIndex % 5) {
+                0 -> "score"
+                2 -> "next"
+                else -> null
+            }
+        }
+        announce(listOfNotNull(cue))
+        val msg = json.encodeToString(ScoreboardMsg(automatic = advanceAt != null, rows = rows, isLast = isLast))
         return Outgoing(toHost = msg, toAllPlayers = msg)
     }
 
     private fun showFinal(): Outgoing {
+        advanceAt = null
         phase = GamePhase.FINAL
         val rows = buildScoreRows()
+        val tied = rows.count { it.rank == 1 } > 1
+        announce(listOf(if (tied) "tie" else "winner", "again"))
         val msg = json.encodeToString(FinalMsg(rows = rows))
         return Outgoing(toHost = msg, toAllPlayers = msg)
     }
 
     private fun resetToLobby(): Outgoing {
+        advanceAt = null
         phase = GamePhase.LOBBY
+        announce(listOf("ready"))
         currentIndex = -1
         prepareQuestions()
         players.entries.removeIf { !it.value.online }
@@ -435,6 +491,7 @@ class QuizEngine(
                 }
                 json.encodeToString(
                     RevealMsg(
+                automatic = advanceAt != null,
                         q = currentIndex + 1,
                         correct = q.correct,
                         counts = counts.toList(),
@@ -444,7 +501,7 @@ class QuizEngine(
             }
             GamePhase.SCOREBOARD -> {
                 val isLast = currentIndex + 1 >= preparedQuestions.size
-                json.encodeToString(ScoreboardMsg(rows = buildScoreRows(), isLast = isLast))
+                json.encodeToString(ScoreboardMsg(automatic = advanceAt != null, rows = buildScoreRows(), isLast = isLast))
             }
             GamePhase.FINAL -> json.encodeToString(FinalMsg(rows = buildScoreRows()))
         }
@@ -482,7 +539,7 @@ class QuizEngine(
             }
             GamePhase.SCOREBOARD -> {
                 val isLast = currentIndex + 1 >= preparedQuestions.size
-                json.encodeToString(ScoreboardMsg(rows = buildScoreRows(), isLast = isLast))
+                json.encodeToString(ScoreboardMsg(automatic = advanceAt != null, rows = buildScoreRows(), isLast = isLast))
             }
             GamePhase.FINAL -> json.encodeToString(FinalMsg(rows = buildScoreRows()))
         }

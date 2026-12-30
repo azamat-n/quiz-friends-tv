@@ -87,6 +87,7 @@ data class ProgressMsg(
 
 @Serializable
 data class RevealMsg(
+    val automatic: Boolean = false,
     val t: String = "reveal",
     val q: Int,
     val correct: Int,
@@ -105,6 +106,7 @@ data class ResultMsg(
 
 @Serializable
 data class ScoreboardMsg(
+    val automatic: Boolean = false,
     val t: String = "scoreboard",
     val rows: List<ScoreRowDto>,
     val isLast: Boolean

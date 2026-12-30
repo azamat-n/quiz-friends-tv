@@ -41,6 +41,8 @@ class QuizServer(
     private val engineLogic: QuizEngine,
     private val hostHtml: String,
     private val playerHtml: String,
+    private val winterCss: String,
+    private val winterImage: ByteArray,
     private val qrPngBytes: ByteArray
 ) {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
@@ -72,6 +74,12 @@ class QuizServer(
                 }
                 get("/host") {
                     call.respondText(hostHtml, ContentType.Text.Html.withCharset(Charsets.UTF_8))
+                }
+                get("/winter.css") {
+                    call.respondText(winterCss, ContentType.Text.CSS.withCharset(Charsets.UTF_8))
+                }
+                get("/winter.png") {
+                    call.respondBytes(winterImage, ContentType.Image.PNG)
                 }
                 get("/qr.png") {
                     call.respondBytes(qrPngBytes, ContentType.Image.PNG)
