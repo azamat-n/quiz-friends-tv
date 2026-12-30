@@ -20,4 +20,27 @@ class QuestionBankTest {
             assertEquals(25, item.timeSec, card)
         }
     }
+    @Test
+    fun builtInQuestionsAndTopicsHaveRecordingsInBankOrder() {
+        val assets = File("src/main/assets")
+        val bank = Json.decodeFromString<QuizFile>(assets.resolve("questions.json").readText())
+        val topics = bank.questions.map { it.category }.distinct()
+        assertEquals(9, topics.size)
+        assertEquals("ИТ", topics.last())
+        assertEquals(450, bank.questions.size)
+        assertEquals(450, bank.questions.map { it.text }.distinct().size)
+        fun checkVoice(id: String) {
+            assertTrue(assets.resolve("voice/$id.m4a").length() > 0, id)
+        }
+        topics.indices.forEach { checkVoice("topic_" + (it + 1).toString().padStart(2, '0')) }
+        bank.questions.forEachIndexed { index, item ->
+            val number = (index + 1).toString().padStart(3, '0')
+            checkVoice("q_$number")
+            checkVoice("a_$number")
+            if (index >= 400) {
+                assertEquals("ИТ", item.category)
+                assertTrue(!item.explanation.isNullOrBlank())
+            }
+        }
+    }
 }

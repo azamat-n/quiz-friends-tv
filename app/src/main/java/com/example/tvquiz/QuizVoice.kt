@@ -11,6 +11,7 @@ class QuizVoice(private val context: Context) {
     private val handler = Handler(Looper.getMainLooper())
     private val preferences = context.getSharedPreferences("announcer", Context.MODE_PRIVATE)
     private var player: MediaPlayer? = null
+    private val recordings = context.assets.list("voice").orEmpty().toSet()
     private val pending = ArrayDeque<String>()
     private var active = false
     var enabled = preferences.getBoolean("enabled", true)
@@ -42,7 +43,7 @@ class QuizVoice(private val context: Context) {
         handler.post {
             stop()
             if (active && enabled) {
-                pending.addAll(clips)
+                clips.filterTo(pending) { "$it.m4a" in recordings }
                 playNext()
             }
         }

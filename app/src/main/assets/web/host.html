@@ -499,6 +499,11 @@
     .player-chip { padding: 10px; font-size: 23px; }
     .lobby-right { min-width: 0; }
     .players-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .compact .question-box { padding: 18px 26px; min-height: 160px; }
+    .compact .question-text { font-size: 34px; }
+    .compact .option-card { padding: 12px 16px; font-size: 27px; gap: 10px; }
+    .compact .opt-count { padding: 6px 9px; font-size: 22px; white-space: nowrap; }
+    .compact .explanation-box { margin-top: 10px; padding: 8px 14px; }
   </style>
   <link rel="stylesheet" href="/winter.css">
 </head>
@@ -671,6 +676,7 @@
     function renderQuestion(msg) {
       currentPhase = "QUESTION";
       showScreen("question");
+      el("screen-question").classList.toggle("compact", msg.text.length > 105 || msg.options.some(o => o.length > 35));
       el("header-left").textContent = T.questionNum(msg.q, msg.total) + (msg.category ? ` • ${msg.category}` : "");
       el("header-right").textContent = T.answeredProgress(0, 0);
       el("q-text").textContent = msg.text;

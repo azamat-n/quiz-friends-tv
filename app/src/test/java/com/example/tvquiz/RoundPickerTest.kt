@@ -11,8 +11,8 @@ class RoundPickerTest {
     @Test
     fun repeatsOnlyAfterExhaustingTopicAndSurvivesRecreation() {
         val bank = Json.decodeFromString<QuizFile>(File("src/main/assets/questions.json").readText()).questions
-        assertEquals(400, bank.map { it.text }.distinct().size)
-        assertEquals(List(8) { 50 }, bank.groupBy { it.category }.values.map { it.size })
+        assertEquals(450, bank.map { it.text }.distinct().size)
+        assertEquals(List(9) { 50 }, bank.groupBy { it.category }.values.map { it.size })
         var history = ""
         val seen = mutableMapOf<String?, MutableSet<String>>()
         val sizes = mutableSetOf<Int>()
@@ -31,6 +31,6 @@ class RoundPickerTest {
             round.forEach { picker.shown(it.text) }
         }
         assertEquals(setOf(2,3), sizes)
-        assertEquals(400, seen.values.sumOf { it.size })
+        assertEquals(450, seen.values.sumOf { it.size })
     }
 }
