@@ -31,8 +31,43 @@ function sample(list,n){
   const pool=Array.from(list);
   return Array.from({length:n},()=>pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
 }
-function start(){
-  batch=sample(topics.values(),5).map(list=>sample(list,1)[0]);
+const sound=el('sound');
+const host=new Audio();
+host.preload='none';
+let muted=false, mode='mixed', playbackId=0;
+try { muted=localStorage.getItem('quiz-muted')==='yes'; } catch {}
+function soundIcon(){
+  sound.setAttribute('aria-pressed',String(!muted));
+  sound.title=muted?'Включить голос':'Выключить голос';
+}
+function silence(){
+  playbackId++;
+  host.pause();
+  host.removeAttribute('src');
+  host.load();
+  el('audio-note').hidden=true;
+}
+function narrate(){
+  silence();
+  if (muted || !modal.open || index>=batch.length) return;
+  const id=playbackId;
+  host.src='media/voice/'+(active?'q_':'a_')+batch[index][4]+'.m4a';
+  host.play().catch(()=>{
+    if (id!==playbackId) return;
+    el('audio-note').textContent='Звук недоступен. Можно продолжить по тексту.';
+    el('audio-note').hidden=false;
+  });
+}
+sound.onclick=()=>{
+  muted=!muted;
+  try { localStorage.setItem('quiz-muted',muted?'yes':'no'); } catch {}
+  soundIcon();
+  narrate();
+};
+soundIcon();
+function start(selection=mode){
+  mode=selection;
+  batch=mode==='it'?sample(topics.get('ИТ'),5):sample(topics.values(),5).map(list=>sample(list,1)[0]);
   index=0;
   total=0;
   if (!modal.open) modal.showModal();
@@ -62,6 +97,7 @@ function draw(){
   el('question').focus({preventScroll:true});
   modal.scrollTop=0;
   active=true;
+  narrate();
   deadline=performance.now()+limit;
   ticker=setInterval(tick,80);
   tick();
@@ -78,7 +114,8 @@ function finish(answer){
   clearInterval(ticker);
   const left=Math.max(0,deadline-performance.now());
   if (!left) answer=null;
-  const [, ,options,correct]=batch[index];
+  const [, ,options,correct,,explanation]=batch[index];
+  narrate();
   const points=answer===correct?500+Math.round(500*left/limit):0;
   total+=points;
   score();
@@ -88,6 +125,7 @@ function finish(answer){
     btn.className=value===correct?'right':value===answer?'wrong':'dim';
   }
   el('feedback').textContent=points?'Верно! +'+points:(answer===null?'Время вышло. ':'')+'Правильный ответ — '+options[correct]+'.';
+  if (explanation) el('feedback').textContent+=' '+explanation;
   el('continue').hidden=false;
   el('continue').textContent=index===4?'Итоги →':'Дальше →';
   el('continue').focus({preventScroll:true});
@@ -97,6 +135,7 @@ el('continue').onclick=()=>{
   if (index===5) return start();
   index++;
   if (index<5) return draw();
+  silence();
   el('position').textContent='Итоги';
   el('category').textContent='Партия завершена';
   el('time').textContent='';
@@ -107,6 +146,7 @@ el('continue').onclick=()=>{
   el('continue').textContent='Новая партия ↻';
   modal.scrollTop=0;
 };
-document.querySelectorAll('.launch').forEach(button=>button.onclick=start);
+document.querySelectorAll('.launch').forEach(button=>button.onclick=()=>start(button.dataset.mode||'mixed'));
 el('close').onclick=()=>modal.close();
-modal.onclose=()=>{clearInterval(ticker);active=false};
+modal.onclose=()=>{clearInterval(ticker);active=false;silence()};
+window.addEventListener('pagehide',silence);

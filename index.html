@@ -4,15 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Квиз для друзей — игра для компании на Android TV</title>
-<meta name="description" content="400 вопросов на 8 тем. Играйте на Android TV с телефонами вместо пультов или попробуйте короткий квиз прямо в браузере.">
-<meta name="theme-color" content="#10101e">
+<meta name="description" content="Зимняя демоверсия с озвучкой. 450 вопросов на 9 тем, включая ИТ. Играйте на Android TV с телефонами вместо пультов или попробуйте короткий квиз прямо в браузере.">
+<meta name="theme-color" content="#062630">
 <meta property="og:image" content="https://azamat-n.github.io/quiz-friends-tv/media/question.png">
 <meta property="og:title" content="Квиз для друзей · Android TV">
 <link rel="icon" href="media/quiz_icon.png">
-<link rel="stylesheet" href="style.css">
-<script defer src="bank.js"></script><script defer src="quiz.js"></script>
+<link rel="stylesheet" href="style.css?v=winter14">
+<script defer src="bank.js?v=winter14"></script><script defer src="quiz.js?v=winter14"></script>
 </head>
 <body>
+<div class="snow" aria-hidden="true"></div>
 <svg aria-hidden="true" style="position:absolute;width:0;height:0"><defs>
 <symbol id="dl" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" stroke="currentColor" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="tv" viewBox="0 0 24 24"><path d="M8 21h8M4 4h16q2 0 2 2v9q0 2-2 2H4q-2 0-2-2V6q0-2 2-2Z" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round"/></symbol>
@@ -23,9 +24,9 @@
 <main>
 <section class="hero wrap">
 <div class="copy">
-<div class="label"><svg><use href="#tv"/></svg>Android TV · до 12 игроков</div>
+<div class="label"><svg><use href="#tv"/></svg>Зимний квиз · до 12 игроков на ТВ</div>
 <h1>Квиз для<br><em>друзей</em></h1>
-<p>Ведущий читает вопрос вслух. Сканируйте QR-код на ТВ и выбирайте ответ на телефоне. Чем быстрее ответите правильно, тем больше очков получите.</p>
+<p>Сыграйте в пять вопросов с голосом ведущего прямо в браузере. На телевизоре соберите компанию и отвечайте с телефонов по QR-коду.</p>
 <div class="row"><button class="btn lime launch"><i></i>Играть на сайте</button><a class="btn subtle" href="#install">Установить на ТВ <span>↘</span></a></div>
 </div>
 <div class="art" aria-label="Вопрос на телевизоре и кнопки для ответа на смартфоне" role="img">
@@ -34,7 +35,7 @@
 <div class="phone"><img src="media/player.svg" alt=""></div>
 </div>
 </section>
-<div class="stats wrap"><div><b>400</b>вопросов</div><div><b>8</b>тем</div><div><b>20</b>вопросов за игру</div><div><b>25</b>секунд на ответ</div></div>
+<div class="stats wrap"><div><b>450</b>вопросов в демо</div><div><b>9</b>тем</div><div><b>5</b>вопросов за игру</div><div><b>25</b>секунд на ответ</div></div>
 <section class="wrap section" id="how">
 <div class="eyebrow">01 / Начало игры</div><h2>Один ТВ на всю компанию</h2>
 <div class="steps">
@@ -43,9 +44,9 @@
 <article><span>3</span><h3>Выбирайте ответ</h3><p>Стрелками ← → на пульте смените темы, нажмите OK для старта. Вопрос и варианты видны и на телефоне. Стрелка ↑ включает и выключает голос ведущего.</p></article>
 </div>
 </section>
-<section class="demo wrap" id="demo"><div><div class="eyebrow">Пробная партия · один игрок</div><h2>Попробуйте без телевизора</h2>
-<p>Пять вопросов из пяти случайных тем. Верный ответ приносит от 500 до 1 000 очков. Чем быстрее ответите, тем больше получите.</p>
-<button class="btn lime launch"><i></i>Начать квиз</button></div><div class="topics"><span>Кино</span><span>Космос</span><span>История</span><span>Наука и техника</span><span>Самара</span><span>Искусство</span><span>Жизнь в СССР</span><span>Историческая Самара</span></div></section>
+<section class="demo wrap" id="demo"><div><div class="eyebrow">В браузере · один игрок</div><h2>Попробуйте без телевизора</h2>
+<p>Пять вопросов с озвучкой. Голос ведущего создан с помощью ИИ. Сыграйте в сборную партию или проверьте себя в ИТ. На каждый ответ есть 25 секунд.</p>
+<div class="row"><button class="btn lime launch"><i></i>Разные темы</button><button class="btn outline launch" data-mode="it">Только ИТ</button></div></div><div class="topics"><span>ИТ</span><span>Кино</span><span>Космос</span><span>История</span><span>Наука и техника</span><span>Самара</span><span>Искусство</span><span>Жизнь в СССР</span><span>Историческая Самара</span></div></section>
 <section class="wrap section" id="screens"><div class="eyebrow">02 / Скриншоты</div><h2>От вопроса до финала</h2>
 <div class="gallery">
 <div class="display"><img src="media/question.png" alt="Вопрос на экране ТВ" id="slide" loading="lazy"></div>
@@ -54,7 +55,7 @@
 </div></section>
 <section class="wrap panel" id="install">
 <div><div class="eyebrow">03 / Бесплатно · Android TV 7.0+</div><h2>Скачать квиз на ТВ</h2>
-<p>Версия 1.3.2 · Зимнее оформление и голос ведущего. Все 400 вопросов и ответы озвучены с помощью ИИ. Отладочная сборка для личной игры с друзьями.</p>
+<p>Версия для ТВ 1.3.2 · Зимнее оформление и голос ведущего. Все 400 вопросов и ответы озвучены с помощью ИИ. Отладочная сборка для личной игры с друзьями.</p>
 <a class="btn lime" href="https://github.com/azamat-n/quiz-friends-tv/releases/download/v1.3.2/Quiz-Friends-TV.apk"><svg><use href="#dl"/></svg>Скачать APK · 38,6 МБ</a>
 <p class="fine"><a href="https://azamat-n.itch.io/quiz-friends-tv">Скачать на itch.io ↗</a> · <a href="https://github.com/azamat-n/quiz-friends-tv/releases/tag/v1.3.2">Релиз и контрольная сумма SHA-256 ↗</a></p></div>
 <figure><img src="media/qr.png" alt="QR-код страницы установки игры"><figcaption>Открыть инструкцию<br>на телефоне</figcaption></figure>
@@ -65,8 +66,8 @@
 <li>Если понадобится, разрешите файловому менеджеру установку из этого источника. После установки отключите разрешение.</li>
 <li>Запустите «Квиз для друзей» на ТВ. Для подключения игроков используйте QR-код внутри приложения.</li></ol></section>
 <section id="faq" class="wrap section"><div class="eyebrow">04 / Вопросы</div><h2>Перед первой партией</h2>
-<details><summary>Чем игра на сайте отличается от игры на ТВ?</summary><p>На сайте можно сыграть одному в пять вопросов без озвучки. На ТВ в партии 20 вопросов по двум или трём темам. До 12 участников отвечают каждый со своего телефона.</p></details>
-<details><summary>Нужен ли интернет?</summary><p>Для загрузки игры нужен интернет. Дальше телевизор сам раздаёт страницу игрока в локальной сети. Используйте доверенную домашнюю сеть. Соединение не зашифровано, не открывайте порт игры в интернет.</p></details>
+<details><summary>Чем игра на сайте отличается от игры на ТВ?</summary><p>В браузере — пять озвученных вопросов для одного игрока. В банке демоверсии 450 вопросов, включая 50 задач по ИТ с пояснениями. В APK 1.3.2 — 400 вопросов по восьми темам. На ТВ в партии 20 вопросов по двум или трём темам. До 12 участников отвечают каждый со своего телефона.</p></details>
+<details><summary>Нужен ли интернет?</summary><p>Для браузерной версии и скачивания APK нужен интернет. Дальше телевизор сам раздаёт страницу игрока в локальной сети. Используйте доверенную домашнюю сеть. Соединение не зашифровано, не открывайте порт игры в интернет.</p></details>
 <details><summary>Почему телефон не подключается?</summary><p>Проверьте, что оба устройства в одной сети и роутер разрешает им обмениваться данными. Гостевой Wi-Fi может изолировать устройства. Попробуйте ввести адрес с экрана ТВ вручную. После перезапуска игры сканируйте код заново.</p></details>
 <details><summary>Как управлять партией с пульта?</summary><p>Если все ответили, игра сама покажет таблицу через пять секунд и ещё через пять перейдёт дальше. Нажмите OK, чтобы завершить отсчёт досрочно. После показа верного ответа OK открывает таблицу, следующее нажатие переводит к новому вопросу. В финале нажмите OK, чтобы вернуться в лобби.</p></details>
 <details><summary>Что проверено перед выпуском?</summary><p>На эмуляторе Android TV в версии 1.3.2 два тестовых игрока прошли все 20 вопросов до финала. Все четыре модульных теста прошли. Физическую приставку и партию с 12 участниками в этом тесте не проверяли.</p></details>
@@ -74,9 +75,10 @@
 </main>
 <footer><div class="wrap"><span>© 2026 Азамат Нугманов</span><a href="LICENSE.txt">Условия использования</a><a href="https://github.com/azamat-n/quiz-friends-tv">GitHub ↗</a><a href="https://azamat-n.github.io/bukvograd/">Буквоград ↗</a></div></footer>
 <dialog id="game" aria-labelledby="question"><div class="gamebox">
-<div class="gamebar"><span id="position"></span><span id="points"></span><button aria-label="Закрыть игру" id="close">×</button></div>
+<div class="gamebar"><span id="position"></span><span id="points"></span><button id="sound" aria-label="Голос ведущего" aria-pressed="true" title="Выключить голос"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="waves" d="M16 8q4 4 0 8M19 5q7 7 0 14"/><path class="silent" d="m16 9 6 6m0-6-6 6"/></svg></button><button aria-label="Закрыть игру" id="close">×</button></div>
 <div id="clock"><div id="bar"></div></div>
 <div class="row category"><span id="category"></span><span id="time"></span></div>
+<div id="audio-note" role="status" hidden></div>
 <h2 id="question" tabindex="-1"></h2>
 <div id="choices"></div>
 <div class="result"><p id="feedback" aria-live="polite"></p><button class="btn lime" id="continue" hidden>Дальше →</button></div>

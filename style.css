@@ -114,3 +114,64 @@ nav{display:none}.hero{grid-template-columns:1fr;padding:48px 0 28px}.copy{text-
 @media(max-width:560px){
 header{height:76px}.brand{font-size:16px;gap:7px}.brand img{width:26px}.outline{font-size:13px;padding:9px 10px;gap:4px}.outline svg{width:16px}body{font-size:16px;background-size:100% 960px;background-repeat:no-repeat;background-image:radial-gradient(ellipse 78% 350px at 55% 580px,#38236a,transparent)}h1{font-size:clamp(58px,16vw,81px)}.label,.eyebrow{font-size:12px}.hero{padding-top:36px}.copy .row{gap:11px;font-size:15px}.art{margin-top:14px}.stats div{display:block;position:relative;padding-left:23px;font-size:14px}.stats div:before{position:absolute;left:0;top:14px;scale:.76}.stats b{display:block;line-height:1.4}.stats{gap:18px 5px;padding:23px 0}.panel,.demo{border-radius:22px;padding:30px 20px}.panel h2,.demo h2{font-size:31px}summary{font-size:18px}footer .wrap{display:grid}.gamebar{font-size:14px;gap:8px}#choices{grid-template-columns:1fr;gap:7px}#choices button{font-size:16px;min-height:56px;padding:10px}.result{margin-top:14px}.result .btn{width:100%}.category{font-size:12px}#question{margin:14px 0;font-size:21px}#clock{margin:12px 0}}
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*{transition:none!important}}
+
+/* Зимняя тема */
+:root{--ink:#05242c;--lime:#ffda8b;--muted:#c4e0df;--violet:#9de8db;--line:#c1ede534}
+body{background:radial-gradient(ellipse at 68% 12%,#115052,transparent 36%),#041e27}
+body:before{content:"";position:absolute;inset:0 0 auto;height:clamp(670px,55vw,930px);background:linear-gradient(#00283436,transparent 68%,#041e27 100%),url(media/winter.png) center top / 100% 100% no-repeat;z-index:-1}
+.snow,.gamebox:before{content:"";position:absolute;pointer-events:none;inset:-210px 0 0;background-image:radial-gradient(circle at 22px 45px,#fff9 1.4px,transparent 2px),radial-gradient(circle at 116px 126px,#fff7 1px,transparent 2px),radial-gradient(circle at 74px 180px,#ffe9b680 2px,transparent 3px);background-size:245px 210px;opacity:.64}
+.snow{position:fixed;z-index:-1}
+@media(prefers-reduced-motion:no-preference){.snow,.gamebox:before{animation:snowfall 18s linear infinite}}
+@keyframes snowfall{to{transform:translateY(210px)}}
+header{margin-top:0;text-shadow:0 1px 5px #001c26}
+header .outline,.brand{background:#03212bea;padding:10px 15px;border-radius:14px}
+.lime:hover{background:#ffebb9}
+.orbit,.other{border-color:#b2e9df44}
+.steps span,.topics span{background:#124851;color:#e3f6f1}
+.demo,.panel{background:linear-gradient(115deg,#103e48,#052731);box-shadow:inset 0 1px #bde8df22}
+.topics span:nth-child(3n){background:#a6e2d8}
+.topics span:first-child{background:#b52543;color:white}
+.demo .outline{padding:14px 20px}
+dialog{background:#052631;color:#fff;border-color:#79c7ba80;box-shadow:0 22px 95px #0008;width:min(840px,96vw)}
+dialog::backdrop{background:#01161cdd}
+.gamebox{position:relative;isolation:isolate;overflow:hidden;padding:clamp(24px,5vw,54px) clamp(20px,5vw,60px) clamp(50px,7vw,80px);background:url(media/winter.png) center/100% 100% no-repeat}
+.gamebox:before{z-index:-1}
+.gamebar{gap:12px;background:#031f29eb;padding:6px 10px 6px 16px;border:1px solid #ffffff24;border-radius:16px}
+#sound,#close{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#ffffff12;flex:none}
+#sound{margin-left:auto;color:var(--lime)}
+#sound[aria-pressed=true] .silent,#sound[aria-pressed=false] .waves{display:none}
+#sound:hover,#close:hover{background:#ffffff30}
+#close{margin-left:0;font-size:26px}
+#bar{background:linear-gradient(90deg,#7fddb2,#ffdc87)}
+#question,.result{background:linear-gradient(140deg,#12444ff7,#05232efc);border-radius:17px;border:1px solid #a6e2d857;padding:20px;box-shadow:0 6px 12px #02161a44}
+#question{font-size:clamp(21px,2.4vw,29px);margin:14px 0 18px;text-wrap:pretty}
+#choices{grid-template-columns:repeat(2,minmax(0,1fr))}
+#choices button{min-width:0;overflow-wrap:anywhere;box-shadow:inset 0 -4px #0002,inset 0 1px #ffffff38;background:#b82343}
+#choices button:nth-child(2){background:#195ca3}
+#choices button:nth-child(3){background:#ffc552}
+#choices button:nth-child(4){background:#00775f}
+.result{padding:14px 18px;margin-top:16px}
+.result .btn{padding:10px 17px}
+#time{color:var(--lime)}
+#audio-note{font-size:14px;color:#ffe7b0}
+@media(max-width:810px){
+ body:before{height:950px}
+ .demo .row{gap:10px}
+ .demo .btn{padding:12px 14px}
+ .gamebox{padding:40px 22px 64px}
+}
+@media(max-width:560px){
+ header .outline,.brand{padding:8px;white-space:nowrap;font-size:13px}
+ .brand{font-size:15px}
+ body:before{height:760px;background-size:100% 100%,145% 100%}
+ .demo .btn{font-size:15px}
+ .gamebox{padding:34px 13px 50px}
+ .gamebar{font-size:13px;gap:6px;padding:4px 5px 4px 9px}
+ #points{padding-left:6px}
+ #sound,#close{width:35px;height:36px}
+ #choices{grid-template-columns:1fr}
+ #question{font-size:19px;padding:14px;margin:12px 0}
+ .result{padding:11px 13px;gap:10px;margin-top:12px}
+ .result p{font-size:15px}
+}
+@media(max-height:540px){.gamebox{padding:14px 25px 24px}#choices button{min-height:60px;font-size:16px}#question{padding:12px;margin:8px 0}#clock{margin:8px 0}}
