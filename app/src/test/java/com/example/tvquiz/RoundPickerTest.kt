@@ -11,8 +11,10 @@ class RoundPickerTest {
     @Test
     fun repeatsOnlyAfterExhaustingTopicAndSurvivesRecreation() {
         val bank = Json.decodeFromString<QuizFile>(File("src/main/assets/questions.json").readText()).questions
-        assertEquals(450, bank.map { it.text }.distinct().size)
-        assertEquals(List(9) { 50 }, bank.groupBy { it.category }.values.map { it.size })
+        assertEquals(495, bank.map { it.text }.distinct().size)
+        val topicSizes = bank.groupingBy { it.category }.eachCount()
+        assertEquals(9, topicSizes.size)
+        topicSizes.forEach { (topic, count) -> assertEquals(if (topic == "ИТ") 95 else 50, count) }
         var history = ""
         val seen = mutableMapOf<String?, MutableSet<String>>()
         val sizes = mutableSetOf<Int>()
@@ -25,12 +27,12 @@ class RoundPickerTest {
             assertTrue(counts.values.sorted() in listOf(listOf(10,10), listOf(6,7,7)))
             round.groupBy { it.category }.forEach { (topic, questions) ->
                 val prior = seen.getOrPut(topic) { mutableSetOf() }
-                assertEquals(minOf(50 - prior.size, questions.size), questions.count { it.text !in prior })
+                assertEquals(minOf(topicSizes.getValue(topic) - prior.size, questions.size), questions.count { it.text !in prior })
                 prior.addAll(questions.map { it.text })
             }
             round.forEach { picker.shown(it.text) }
         }
         assertEquals(setOf(2,3), sizes)
-        assertEquals(450, seen.values.sumOf { it.size })
+        assertEquals(495, seen.values.sumOf { it.size })
     }
 }

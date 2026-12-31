@@ -12,11 +12,23 @@ android {
         applicationId = "com.example.tvquiz.friends"
         minSdk = 24
         targetSdk = 34
-        versionCode = 8
-        versionName = "1.4.1"
+        versionCode = 9
+        versionName = "1.5"
     }
 
     androidResources { noCompress += "m4a" }
+
+    flavorDimensions += "edition"
+    productFlavors {
+        create("voiced") {
+            dimension = "edition"
+        }
+        create("lite") {
+            dimension = "edition"
+            applicationIdSuffix = ".lite"
+            versionNameSuffix = "-lite"
+        }
+    }
 
     buildTypes {
         release {
@@ -64,4 +76,9 @@ dependencies {
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.jetbrains.kotlin:kotlin-test:2.1.10")
+}
+
+// Keep the existing combined test command available to both editions.
+tasks.register("testDebugUnitTest") {
+    dependsOn("testVoicedDebugUnitTest", "testLiteDebugUnitTest")
 }

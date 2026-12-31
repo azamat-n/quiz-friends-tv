@@ -12,6 +12,7 @@ class QuizVoice(private val context: Context) {
     private val preferences = context.getSharedPreferences("announcer", Context.MODE_PRIVATE)
     private var player: MediaPlayer? = null
     private val recordings = context.assets.list("voice").orEmpty().toSet()
+    val available: Boolean get() = recordings.isNotEmpty()
     private val pending = ArrayDeque<String>()
     private var active = false
     var enabled = preferences.getBoolean("enabled", true)
@@ -40,6 +41,7 @@ class QuizVoice(private val context: Context) {
     }
 
     fun announce(clips: List<String>) {
+        if (!available) return
         handler.post {
             stop()
             if (active && enabled) {

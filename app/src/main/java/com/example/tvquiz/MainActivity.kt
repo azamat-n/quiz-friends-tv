@@ -172,7 +172,7 @@ class MainActivity : AppCompatActivity() {
             if (!wv.hasFocus()) {
                 wv.requestFocus()
             }
-            if (event.keyCode == KeyEvent.KEYCODE_DPAD_UP) {
+            if (event.keyCode == KeyEvent.KEYCODE_DPAD_UP && voice.available) {
                 if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
                     voice.toggle()
                     updateVoiceHint(wv)
@@ -215,6 +215,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun updateVoiceHint(view: WebView) {
+        if (!voice.available) return
         view.evaluateJavascript("window.setVoice && window.setVoice(${voice.enabled})", null)
     }
 
