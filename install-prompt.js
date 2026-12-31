@@ -9,9 +9,9 @@
       note: 'Полная версия. Ставится отдельно от ru.bukvograd.demo, прогресс демоверсии не переносится.'
     },
     quiz: {
-      title: 'Квиз для друзей', version: '1.4.1', code: 8, sdk: 24,
-      apk: 'https://github.com/azamat-n/quiz-friends-tv/releases/download/v1.4.1/Quiz-Friends-TV.apk',
-      sha: '4bb2075163391a8dc0b94a3551f80693462d7c817703ed6b45afd103257d1b2b',
+      title: 'Квиз для друзей', version: '1.5', code: 9, sdk: 24,
+      apk: 'https://github.com/azamat-n/quiz-friends-tv/releases/download/v1.5/Quiz-Friends-TV.apk',
+      sha: '489570fa80386f677d1a4746fa8f2eca44d287db6216925194bca394c059de77',
       component: 'com.example.tvquiz.friends/com.example.tvquiz.MainActivity',
       note: 'Отладочная сборка для домашней сети. Оставь игру в лобби с QR-кодом, партию не начинай.'
     }
